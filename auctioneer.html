@@ -15,7 +15,9 @@ gate('auctioneer',p=>{pw=p;watch(({s,t,l})=>{const lot=l.find(x=>x.seq==s.seq),l
 const CARDS=['The Wealth Swap','The Tax Collector','The Angel Investor','The Flash Sale','Bankruptcy','Supply Chain Disruption','Jackpot','The Bailout Deal','Inflation Shock','Government Subsidy'];
 function colPanel(s,t){const c=$('#col');
  if(!c.dataset.b){c.dataset.b=1;c.innerHTML=`<div class="card"><h3>Market Collapse (enter after the products)</h3><p class="muted">Pick the card each team drew. You can also type a custom points change such as 200 or -150, which overrides the card's amount (useful for Angel Investor and Bailout). Leave a team blank for no change. This is never shown on the projector.</p><table>${t.map(x=>`<tr><td>${esc(x.name)}</td><td><select data-t="${x.id}" aria-label="Card for ${esc(x.name)}"><option value="">No card</option>${CARDS.map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('')}</select></td><td><input type="number" data-d="${x.id}" placeholder="Custom points" aria-label="Custom points change"></td></tr>`).join('')}</table><button class="btn warn" id="ac">Apply Market Collapse</button></div>`}
- $('#ac').disabled=s.collapse_done||s.is_open}
+ c.style.display=s.collapse_done?'none':'';$('#ac').disabled=s.collapse_done||s.is_open}
+function refresh(){const sels=[...document.querySelectorAll('[data-t]')],used=sels.map(x=>x.value).filter(Boolean);sels.forEach(x=>{const v=x.value;x.innerHTML='<option value="">No card</option>'+CARDS.map((n,i)=>String(i+1)!==v&&used.includes(String(i+1))?'':`<option value="${i+1}">${i+1}. ${n}</option>`).join('');x.value=v})}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.t)refresh()});
 document.addEventListener('click',async e=>{
  if(e.target.id=='ac'&&confirm('Apply the Market Collapse now? It can only be done once.')){const picks=[...document.querySelectorAll('[data-t]')].map(x=>({tid:+x.dataset.t,card:x.value,delta:document.querySelector('[data-d="'+x.dataset.t+'"]').value}));await rpc('apply_collapse',{pw,picks});toast('Market Collapse applied')}const a=e.target.dataset?.a;
  if(a)await rpc(a,{pw});
