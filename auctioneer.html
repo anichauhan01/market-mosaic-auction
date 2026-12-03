@@ -1,18 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auctioneer console</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script></head><body>
-<main id="app"></main>
+<main id="app"></main><main id="col"></main>
 <script src="shared.js"></script>
 <script>
-page('#E4572E','Auctioneer console','This is the control panel for the whole auction. Open the next lot, watch the bids come in, then close the lot to sell it to the highest bidder. After lot 18 the Market Collapse must be run before lot 19 can open. If a team laptop fails, use Bid for team. Open projector display launches the main-screen view in a new window; drag it to the projector and press F11. Reset wipes everything, so use it for rehearsal only.');
+page('#E4572E','Auctioneer console','This is the control panel for the whole auction. Open the next lot, watch the bids come in, then close the lot to sell it to the highest bidder. Lots run products first, then companies, then audiences. After the last product (lot 10), enter each team\'s Market Collapse card in the panel below; the first company lot cannot open until you apply it. If a team laptop fails, use Bid for team. Open projector display launches the main-screen view in a new window; drag it to the projector and press F11. Reset wipes everything, so use it for rehearsal only.');
 let pw,NEXT=100;
 gate('auctioneer',p=>{pw=p;watch(({s,t,l})=>{const lot=l.find(x=>x.seq==s.seq),lead=t.find(x=>x.id==s.leader),sel=$('#tm')?.value;NEXT=s.leader?s.bid+50:100;
  $('#app').innerHTML=`<div class="card"><p class="muted">Lot ${s.seq} of ${l.length}${lot?', '+LBL[lot.category]:''}</p><div class="lot">${lot?esc(lot.asset):'Nothing open'}</div>
  <p class="amt">${s.is_open?(s.bid||'No bids')+(lead?' by '+esc(lead.name):''):''}</p>${s.is_open?`<p>Time left <b data-end="${s.ends_at}"></b></p>`:''}</div>
  <div class="card"><button class="btn go" data-a="open_next" ${s.is_open?'disabled':''}>Open next lot</button><button class="btn warn" data-a="close_lot" ${s.is_open?'':'disabled'}>Close lot and sell</button>
- <button class="btn" data-a="market_collapse" ${s.collapse_done||s.is_open?'disabled':''}>Run Market Collapse (after lot ${s.collapse_after})</button>
+ 
  <button class="btn" id="proj">Open projector display</button></div>
  <div class="card"><h3>Bid for team (next bid ${NEXT})</h3><select id="tm" aria-label="Team">${t.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.name)} (${x.wallet})</option>`).join('')}</select> <button class="btn" id="bf" ${s.is_open?'':'disabled'}>Place bid</button></div>
- <div class="card"><button class="btn" style="background:#8896A5" id="rs">Reset everything</button></div>`})});
-document.addEventListener('click',async e=>{const a=e.target.dataset?.a;
+ <div class="card"><button class="btn" style="background:#8896A5" id="rs">Reset everything</button></div>`;colPanel(s,t)})});
+const CARDS=['The Wealth Swap','The Tax Collector','The Angel Investor','The Flash Sale','Bankruptcy','Supply Chain Disruption','Jackpot','The Bailout Deal','Inflation Shock','Government Subsidy'];
+function colPanel(s,t){const c=$('#col');
+ if(!c.dataset.b){c.dataset.b=1;c.innerHTML=`<div class="card"><h3>Market Collapse (enter after the products)</h3><p class="muted">Pick the card each team drew. You can also type a custom points change such as 200 or -150, which overrides the card's amount (useful for Angel Investor and Bailout). Leave a team blank for no change. This is never shown on the projector.</p><table>${t.map(x=>`<tr><td>${esc(x.name)}</td><td><select data-t="${x.id}" aria-label="Card for ${esc(x.name)}"><option value="">No card</option>${CARDS.map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('')}</select></td><td><input type="number" data-d="${x.id}" placeholder="Custom points" aria-label="Custom points change"></td></tr>`).join('')}</table><button class="btn warn" id="ac">Apply Market Collapse</button></div>`}
+ $('#ac').disabled=s.collapse_done||s.is_open}
+document.addEventListener('click',async e=>{
+ if(e.target.id=='ac'&&confirm('Apply the Market Collapse now? It can only be done once.')){const picks=[...document.querySelectorAll('[data-t]')].map(x=>({tid:+x.dataset.t,card:x.value,delta:document.querySelector('[data-d="'+x.dataset.t+'"]').value}));await rpc('apply_collapse',{pw,picks});toast('Market Collapse applied')}const a=e.target.dataset?.a;
  if(a)await rpc(a,{pw});
  if(e.target.id=='bf')await rpc('bid_for',{pw,tid:+$('#tm').value,amt:NEXT});
  if(e.target.id=='proj')open('projector.html','proj','width=1280,height=720');
