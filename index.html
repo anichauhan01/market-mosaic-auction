@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Mosaic: join</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script></head><body>
+<main><h1 style="font-size:44px">Market Mosaic 2026</h1><p>Round 2 auction. Teams enter the code they were given. Staff use the links below.</p>
+<div class="card"><h2>Team join</h2><p><input id="c" placeholder="MM-XXXX" aria-label="Team code"> <button class="btn go" id="j">Join auction</button></p></div>
+<div class="card"><h2>Staff</h2><a class="btn warn" href="auctioneer.html">Auctioneer console</a><a class="btn" style="background:var(--gold);color:var(--ink)" href="finance.html">Finance Desk</a><a class="btn" href="projector.html">Projector display</a></div></main>
+<script src="shared.js"></script>
+<script>document.body.insertAdjacentHTML("afterbegin","<div id=toast></div>");$("#j").onclick=()=>{sessionStorage.code=$("#c").value;location="team.html"}</script></body></html>

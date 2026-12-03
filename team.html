@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team bidding</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script></head><body>
+<main id="app"></main>
+<script src="shared.js"></script>
+<script>
+page('#0E7C86','Team bidding screen','This is your team\'s laptop. It shows the lot being auctioned, the current bid and your Mosaic Points. Press the big button to bid one step (50 points) above the current bid. You can own one Item, one Company and one Audience, so the button switches off for a category you already hold. Only the auctioneer can open or close a lot.');
+let me;const code=sessionStorage.code||'';
+(async()=>{const{data}=await SB.rpc('team_login',{c:code});if(!data?.length){location='index.html';return}me=data[0];$('.bar span').textContent=me.name;watch(draw)})();
+function draw({s,t,l}){const my=t.find(x=>x.id==me.id),lot=l.find(x=>x.seq==s.seq),own=l.filter(x=>x.winner==me.id),
+ next=s.leader?s.bid+50:100,has=lot&&own.some(x=>x.category==lot.category),lead=t.find(x=>x.id==s.leader);
+ let note=!s.is_open?'Waiting for the auctioneer to open the next lot.':s.leader==me.id?'You are leading.':has?`You already own a ${LBL[lot.category].toLowerCase()}, so sit this one out.`:next>my.wallet?'You cannot afford the next bid.':'';
+ const can=s.is_open&&s.leader!=me.id&&!has&&next<=my.wallet;
+ $('#app').innerHTML=`<div class="card"><p class="muted">${lot?LBL[lot.category]:'No lot yet'}</p><div class="lot">${lot?esc(lot.asset):'Waiting'}</div>
+ ${s.is_open?`<p class="amt">${s.bid||'No bids'}<small class="muted"> ${lead?'by '+esc(lead.name):''}</small></p><p>Time left <b data-end="${s.ends_at}"></b></p>`:''}
+ <button class="btn go big" id="bid" data-amt="${next}" ${can?'':'disabled'}>Bid ${next}</button><p>${note}</p></div>
+ <div class="card"><h2>${my.wallet} Mosaic Points left</h2>${['product','brand','audience'].map(c=>{const x=own.find(y=>y.category==c);return x?`<span class="tile ${c}">${LBL[c]}: ${esc(x.asset)}</span>`:`<span class="tile empty">${LBL[c]}: none yet</span>`}).join('')}
+ ${my.card?`<p>Market Collapse card: <b>${esc(my.card)}</b></p>`:''}</div>`}
+document.addEventListener('click',e=>{if(e.target.id=='bid')rpc('place_bid',{c:code,amt:+e.target.dataset.amt})});
+</script></body></html>
