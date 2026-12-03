@@ -12,7 +12,6 @@ function draw({s,t,l}){const my=t.find(x=>x.id==me.id),lot=l.find(x=>x.seq==s.se
  $('#app').innerHTML=`<div class="card"><p class="muted">${lot?LBL[lot.category]:'No lot yet'}</p><div class="lot">${lot?esc(lot.asset):'Waiting'}</div>
  ${s.is_open?`<p class="amt">${s.bid||'No bids'}<small class="muted"> ${lead?'by '+esc(lead.name):''}</small></p><p>Time left <b data-end="${s.ends_at}"></b></p>`:''}
  <button class="btn go big" id="bid" data-amt="${next}" ${can?'':'disabled'}>Bid ${next}</button><p>${note}</p></div>
- <div class="card"><h2>${my.wallet} Mosaic Points left</h2>${['product','brand','audience'].map(c=>{const x=own.find(y=>y.category==c);return x?`<span class="tile ${c}">${LBL[c]}: ${esc(x.asset)}</span>`:`<span class="tile empty">${LBL[c]}: none yet</span>`}).join('')}
- ${my.card?`<p>Market Collapse card: <b>${esc(my.card)}</b></p>`:''}</div>`}
+ <div class="card"><h2>${my.wallet} Mosaic Points left</h2>${['product','brand','audience'].map(c=>{const x=own.find(y=>y.category==c);return x?`<span class="tile ${c}">${LBL[c]}: ${esc(x.asset)}</span>`:`<span class="tile empty">${LBL[c]}: none yet</span>`}).join('')}</div>`}
 document.addEventListener('click',e=>{if(e.target.id=='bid')rpc('place_bid',{c:code,amt:+e.target.dataset.amt})});
 </script></body></html>
