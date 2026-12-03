@@ -11,5 +11,5 @@ watch(({s,t,l})=>{const lot=l.find(x=>x.seq==s.seq),lead=t.find(x=>x.id==s.leade
  ${s.is_open?`<p class="amt">${s.bid||'No bids'}</p><h2>${lead?'Leading: '+esc(lead.name):''}</h2><h2>Time left <span data-end="${s.ends_at}"></span></h2>`:''}
  ${sold?`<p>Last sold: <b>${esc(sold.asset)}</b> to <b>${nm(sold.winner)}</b> for ${sold.price}</p>`:''}</div>
  <div class="card"><table><tr><th>Team</th><th>Item</th><th>Company</th><th>Audience</th><th>Points</th><th>Wallet score</th></tr>
- ${[...t].sort((a,b)=>b.wallet-a.wallet).map(x=>`<tr><td><b>${esc(x.name)}</b>${x.card?`<br><small class="muted">${esc(x.card)}</small>`:''}</td><td>${cell(x,'product')}</td><td>${cell(x,'brand')}</td><td>${cell(x,'audience')}</td><td>${x.wallet}</td><td>${(40*x.wallet/max).toFixed(1)}</td></tr>`).join('')}</table></div></div>`});
+ ${[...t].sort((a,b)=>b.wallet-a.wallet).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${cell(x,'product')}</td><td>${cell(x,'brand')}</td><td>${cell(x,'audience')}</td><td>${x.wallet}</td><td>${(40*x.wallet/max).toFixed(1)}</td></tr>`).join('')}</table></div></div>`});
 </script></body></html>
