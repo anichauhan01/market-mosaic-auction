@@ -5,7 +5,7 @@
 page('#F2B134','Finance Desk','This screen is the official record. The left table shows every team\'s Mosaic Points. The right table is the ledger: every purchase and every Market Collapse change, newest first, and nothing in it can be edited. Export CSV downloads the full ledger for the event record. Check it against the paper ledger after each auction.');
 $('.bar').style.color='#12263A';let G=[];
 gate('finance',()=>watch(({t,g})=>{const nm=id=>esc(t.find(x=>x.id==id)?.name||'');G=g.map(x=>[x.id,x.ts,t.find(y=>y.id==x.team_id)?.name,x.kind,x.amount,x.balance_after,x.note]);
- $('#app').innerHTML=`<div class="grid g2"><div class="card"><h2>Wallets</h2><table><tr><th>Team</th><th>Points</th></tr>${t.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.wallet}</td></tr>`).join('')}</table></div>
+ $('#app').innerHTML=`<div class="grid g2"><div class="card"><h2>Wallets</h2><table><tr><th>Team</th><th>Points</th><th>Finalist</th></tr>${t.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.wallet}</td><td>${x.finalist?'Yes':''}</td></tr>`).join('')}</table></div>
  <div class="card"><h2>Ledger</h2><button class="btn" id="csv">Export CSV</button><table><tr><th>No.</th><th>Team</th><th>Change</th><th>Balance</th><th>Note</th></tr>${g.map(x=>`<tr><td>${x.id}</td><td>${nm(x.team_id)}</td><td>${x.amount}</td><td>${x.balance_after}</td><td>${esc(x.note)}</td></tr>`).join('')}</table></div></div>`}));
 document.addEventListener('click',e=>{if(e.target.id!='csv')return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const c=[['id','time','team','kind','amount','balance','note'],...G].map(r=>r.map(q).join(',')).join('\n');
