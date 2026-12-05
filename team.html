@@ -5,13 +5,17 @@
 page('#0E7C86','Team bidding screen','This is your team\'s laptop. It shows the lot being auctioned, the current bid and your Mosaic Points. Press the big button to bid one step (50 points) above the current bid. You can own one Item, one Company and one Audience, so the button switches off for a category you already hold. Only the auctioneer can open or close a lot.');
 let me;const code=sessionStorage.code||'';
 (async()=>{const{data}=await SB.rpc('team_login',{c:code});if(!data?.length){location='index.html';return}me=data[0];$('.bar span').textContent=me.name;watch(draw)})();
-function draw({s,t,l}){const my=t.find(x=>x.id==me.id),lot=l.find(x=>x.seq==s.seq),own=l.filter(x=>x.winner==me.id),
- next=s.leader?s.bid+50:100,has=lot&&own.some(x=>x.category==lot.category),lead=t.find(x=>x.id==s.leader);
- let note=!s.is_open?'Waiting for the auctioneer to open the next lot.':s.leader==me.id?'You are leading.':has?`You already own a ${LBL[lot.category].toLowerCase()}, so sit this one out.`:next>my.wallet?'You cannot afford the next bid.':'';
- const can=s.is_open&&s.leader!=me.id&&!has&&next<=my.wallet;
- $('#app').innerHTML=`<div class="card"><p class="muted">${lot?LBL[lot.category]:'No lot yet'}</p><div class="lot">${lot?esc(lot.asset):'Waiting'}</div>
+function draw({s,t,l}){const my=t.find(x=>x.id==me.id),r3=s.round==3,lot=l.find(x=>x.seq==s.seq),own=l.filter(x=>x.winner==me.id),
+ next=s.leader?s.bid+50:100,has=lot&&own.some(x=>x.category==lot.category),lead=t.find(x=>x.id==s.leader),
+ out=r3&&!my.finalist,FL={product:500,brand:400,audience:300},fl=lot&&!r3?Math.max(Math.min(FL[lot.category]||0,my.wallet-100),0):0,max=my.wallet-fl,cats=r3?['product','brand','audience','crisis','ambassador']:['product','brand','audience'];
+ if(my.active===false){$('#app').innerHTML='<div class="card"><h2>Your team has been removed</h2><p>Please speak to the organisers.</p></div>';return}
+ $('.bar span').textContent=me.name+(r3?', Round 3 finals':'');
+ let note=!s.is_open?'Waiting for the auctioneer to open the next lot.':s.leader==me.id?'You are leading.':has?`You already own a ${LBL[lot.category].toLowerCase()}, so sit this one out.`:next>my.wallet?'You cannot afford the next bid.':next>max?`Minimum balance rule: you must keep ${fl} points after this lot, so your highest allowed bid is ${max}.`:'';
+ const can=s.is_open&&s.leader!=me.id&&!has&&next<=my.wallet&&next<=max;
+ const hold=`<div class="card"><h2>${my.wallet} Mosaic Points left</h2>${cats.map(c=>{const x=own.find(y=>y.category==c);return x?`<span class="tile ${c}">${LBL[c]}: ${esc(x.asset)}</span>`:`<span class="tile empty">${LBL[c]}: none yet</span>`}).join('')}</div>`;
+ $('#app').innerHTML=out?`<div class="card"><h2>Round 3 is for the finalists</h2><p>Thank you for playing Market Mosaic 2026. Your Round 2 result stands.</p></div>`+hold:
+ `<div class="card"><p class="muted">${lot&&s.is_open?LBL[lot.category]:'Next lot'}</p><div class="lot">${lot&&s.is_open?esc(lot.asset):'Waiting'}</div>${lot&&s.is_open&&lot.info?`<p>${esc(lot.info)}</p>`:''}
  ${s.is_open?`<p class="amt">${s.bid||'No bids'}<small class="muted"> ${lead?'by '+esc(lead.name):''}</small></p><p>Time left <b data-end="${s.ends_at}"></b></p>`:''}
- <button class="btn go big" id="bid" data-amt="${next}" ${can?'':'disabled'}>Bid ${next}</button><p>${note}</p></div>
- <div class="card"><h2>${my.wallet} Mosaic Points left</h2>${['product','brand','audience'].map(c=>{const x=own.find(y=>y.category==c);return x?`<span class="tile ${c}">${LBL[c]}: ${esc(x.asset)}</span>`:`<span class="tile empty">${LBL[c]}: none yet</span>`}).join('')}</div>`}
+ <button class="btn go big" id="bid" data-amt="${next}" ${can?'':'disabled'}>Bid ${next}</button><p>${note}</p></div>`+hold}
 document.addEventListener('click',e=>{if(e.target.id=='bid')rpc('place_bid',{c:code,amt:+e.target.dataset.amt})});
 </script></body></html>
