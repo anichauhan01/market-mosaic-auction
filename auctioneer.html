@@ -50,7 +50,7 @@ function resPanel3(t){const c=$('#res3'),rr=r3rows(t);
  c.innerHTML=`<div class="card"><h3>Round 3 results and tie-breaks</h3>${miss.length?`<p><b>Marks still missing for:</b> ${miss.map(esc).join(', ')}</p>`:''}<p class="amt" style="font-size:32px">${tie?'Winner not decided: the judges must agree between '+esc(rr[0].n)+' and '+esc(rr[1].n):'Leading: '+esc(top.n)+' on '+top.tot.toFixed(2)}</p><table><tr><th>Rank</th><th>Team</th><th>Strategic Integration</th><th>Crisis Response</th><th>Creative Big Idea</th><th>Judged (80)</th><th>Wallet (20)</th><th>Total (100)</th></tr>${rr.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.si}</td><td>${r.cr}</td><td>${r.cb}</td><td>${r.jud}</td><td>${r.w.toFixed(1)}</td><td><b>${r.tot.toFixed(2)}</b></td></tr>`).join('')}</table>${notes.length?`<h4>Tie-breaks</h4><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="muted">Order used, from the event guide: Strategic Integration, then Crisis Response and Relevance, then Creative Big Idea and Differentiation, then judges' consensus.</p>`:'<p>No ties.</p>'}</div>`}
 
 document.addEventListener('click',async e=>{const d=e.target.dataset||{},id=e.target.id;
- if(d.a)await rpc(d.a,{pw});
+ if(d.a){const r=await rpc(d.a,{pw});if(typeof r=='string'&&r)toast(r)}
  if(id=='bf')await rpc('bid_for',{pw,tid:+$('#tm').value,amt:NEXT});
  if(id=='proj')open('projector.html','proj','width=1280,height=720');
  if(id=='rs'&&confirm('Wipe all bids, wallets, marks and the ledger?'))await rpc('reset_all',{pw});
