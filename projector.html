@@ -16,8 +16,8 @@ document.body.classList.add('dark');
 const st=$('#stage');st.prepend($('.help'));st.prepend($('.bar'));
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='scale('+k+')';st.style.left=(innerWidth-1920*k)/2+'px';st.style.top=(innerHeight-1080*k)/2+'px'}
 addEventListener('resize',fit);fit();
-watch(({s,t,l})=>{const r3=s.round==3,lot=l.find(x=>x.seq==s.seq),lead=t.find(x=>x.id==s.leader),
- sold=l.filter(x=>x.status=='sold'&&(x.seq>30)==r3).pop(),nm=id=>esc(t.find(x=>x.id==id)?.name),
+watch(({s,t,l,g})=>{const r3=s.round==3,lot=l.find(x=>x.seq==s.seq),lead=t.find(x=>x.id==s.leader),
+ lp=g.find(x=>x.kind=='purchase'),nm=id=>esc(t.find(x=>x.id==id)?.name),
  cats=r3?['product','brand','audience','crisis','ambassador']:['product','brand','audience'];
  const rr=r3?r3rows(t):r2rows(t),has=rr.length&&(r3?rr.every(r=>r.has):rr.some(r=>r.has));
  if(has)rank(rr,r3?crit3:crit2);else rr.sort((a,b)=>b.x.wallet-a.x.wallet);
@@ -27,7 +27,7 @@ watch(({s,t,l})=>{const r3=s.round==3,lot=l.find(x=>x.seq==s.seq),lead=t.find(x=
  $('#app').className=r3?'r3':'';
  $('#app').innerHTML=`<div class="grid" style="${r3?'':'grid-template-columns:560px 1fr'}"><div class="card lotcard"><div><p class="muted">${r3?'Round 3 finals':'Round 2'}${lot&&s.is_open?', '+LBL[lot.category]:''}</p><div class="lot">${lot&&s.is_open?esc(lot.asset):'Between lots'}</div>${lot&&s.is_open&&lot.info?`<p class="info">${esc(lot.info)}</p>`:''}</div>
  ${s.is_open?`<div><p class="amt">${s.bid||'No bids'}</p><h2>${lead?'Leading: '+esc(lead.name):''}</h2><h2>Time left <span data-end="${s.ends_at}"></span></h2></div>`:''}
- ${sold?`<p>Last sold: <b>${esc(sold.asset)}</b> to <b>${nm(sold.winner)}</b> for ${sold.price}</p>`:''}</div>
+ ${lp?`<p>Last sold: <b>${esc(lp.note.replace('Won ',''))}</b> to <b>${nm(lp.team_id)}</b> for ${-lp.amount}</p>`:''}</div>
  <div class="card"><table><tr><th>Team</th>${cats.map(c=>`<th>${LBL[c]}</th>`).join('')}<th>Points</th>${r3?'<th>Round 2 (of 100)</th><th>Judges (of 80)</th><th>Wallet (of 20)</th><th>Total (of 100)</th>':'<th>Judges (of 60)</th><th>Wallet (of 40)</th><th>Total (of 100)</th>'}</tr>
  ${rr.map(r=>{const x=r.x;return `<tr><td><b>${esc(x.name)}</b>${x.finalist&&!r3?'<br><span class="tile" style="background:#F2B134;color:#12263A">Round 3 finalist</span>':''}</td>${cats.map(c=>`<td>${cell(x,c)}</td>`).join('')}<td>${x.wallet}</td>${r3?`<td>${f2(r2m[x.id]||{})}</td><td>${r.has?r.jud:'-'}</td><td>${r.w.toFixed(1)}</td><td><b>${f2(r)}</b></td>`:`<td>${r.has?r.jud:'-'}</td><td>${r.w.toFixed(1)}</td><td><b>${f2(r)}</b></td>`}</tr>`}).join('')}</table></div></div>`});
 </script></body></html>
